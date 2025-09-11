@@ -1,0 +1,64 @@
+﻿@model List<AdProHelpDesk.Models.Chamado>
+@{
+    ViewData["Title"] = "ADPRO";
+}
+
+
+
+@if (ViewBag.Erro != null)
+{
+    <div class="alert alert-danger">@ViewBag.Erro</div>
+}
+  
+
+<!-- Dados -->
+<div class="card shadow border-white p-3 mb-3" style="width:30%;">
+    <h4 class="text-primary">Usuário:</h4>
+    @if (User.Identity.IsAuthenticated)
+    {
+        <label class="position-static">Nome: @User.Identity.Name</label>
+        <label class="position-static">E-mail: @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</label>
+        <label class="position-static">Função: @User.FindFirst(System.Security.Claims.ClaimTypes.Role.ToString())?.Value</label>
+    }
+</div>
+
+
+<div class="card shadow-sm p-3">
+    <h4 class=" text-primary">Meus Tickets</h4>
+    <button class="btn btn-primary mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#divRolavel">
+        Mostrar/Ocultar Chamados
+    </button>
+
+    <table id="divRolavel" class="collapse table table-striped mt-3">
+
+        <thead>
+            <tr>
+                <th>Ticket</th>
+                <th>Título</th>
+                <th>Status</th>
+                <th>Categoria</th>
+                <th>Técnico</th>
+                <th>Data Abertura</th>
+                <th>Data Fechamento</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.ChamadoId</td>
+                    <td>@c.Titulo</td>
+                    <td>@c.Status.Descricao</td>
+                    <td>@c.Categoria.Nome</td>
+                    <td>@c.Atendente?.Nome</td>
+                    <td>@c.DataAbertura.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@c.DataFechamento?.ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+
+               
+            }
+        </tbody>
+    </table>
+</div>
+
+

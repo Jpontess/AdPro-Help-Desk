@@ -1,0 +1,112 @@
+﻿@using System.Text.Json
+@model List<AdProHelpDesk.Models.Chamado>
+@{
+    ViewData["Title"] = "Painel Administrativo";
+}
+
+
+
+@if (ViewBag.Erro != null)
+{
+    <div class="alert alert-danger">@ViewBag.Erro</div>
+}
+
+<!-- Dados -->
+<div class="card shadow border-white p-3 mb-3" style="width:30%;">
+    <h4 class="text-primary">Usuário:</h4>
+    @if (User.Identity.IsAuthenticated)
+    {
+        <label class="position-static">Nome: @User.Identity.Name</label>
+        <label class="position-static">E-mail: @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</label>
+        <label class="position-static">Função: @User.FindFirst(System.Security.Claims.ClaimTypes.Role.ToString())?.Value</label>
+    }
+
+</div>
+
+
+<!-- Tabela de Chamados -->
+<div class="card shadow-sm p-3">
+    <h4 class=" text-primary">Tickets</h4>
+    <button class="btn btn-primary mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#divRolavel">
+        Mostrar/Ocultar Chamados
+    </button>
+
+    <table id="divRolavel" class="collapse table table-striped mt-3">
+        
+         <thead>
+                <tr>
+                    <th>Ticket</th>
+                    <th>Título</th>
+                    <th>Status</th>
+                    <th>Categoria</th>
+                    <th>Solicitante</th>
+                    <th>Técnico</th>
+                    <th>Data Abertura</th>
+                </tr>
+         </thead>
+         <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                  <td>@c.ChamadoId</td>
+                  <td>@c.Titulo</td>
+                  <td>@c.Status.Descricao</td>
+                  <td>@c.Categoria.Nome</td>
+                  <td>@c.Solicitante.Nome</td>
+                  <td>@c.Atendente?.Nome</td>
+                  <td>@c.DataAbertura.ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+             }
+         </tbody>
+    </table>
+</div>
+
+
+            <!-- Categorias de problemas -->
+<div class="card shadow border-white p-3 mt-3">
+    <div class="container mt-4">
+        <h3 class="mb-4 text-primary">📊 Dashboard de Chamados</h3>
+
+
+        <div class="row">
+            <!-- Gráfico de Categorias -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow-sm p-3">
+                    <h6 class="card-title text-center">Chamados por Categoria</h6>
+                    <canvas id="chartCategorias" height="300"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico de Status -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow-sm p-3">
+                    <h6 class="card-title text-center">Chamados por Status</h6>
+                    <canvas id="chartStatus" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // C# -> JS com System.Text.Json
+    const categorias = @Html.Raw(System.Text.Json.JsonSerializer.Serialize<string[]>((string[])ViewBag.Categorias));
+    const qtdCategorias = @Html.Raw(System.Text.Json.JsonSerializer.Serialize<int[]>((int[])ViewBag.CategoriasQuantidade));
+
+    const status = @Html.Raw(System.Text.Json.JsonSerializer.Serialize<string[]>((string[])ViewBag.Status));
+    const qtdStatus = @Html.Raw(System.Text.Json.JsonSerializer.Serialize<int[]>((int[])ViewBag.StatusQuantidade));
+
+    // Exemplo Chart.js
+    new Chart(document.getElementById('chartCategorias'), {
+        type: 'pie',
+        data: { labels: categorias, datasets: [{ data: qtdCategorias }] }
+    });
+
+    new Chart(document.getElementById('chartStatus'), {
+        type: 'bar',
+        data: { labels: status, datasets: [{ label: 'Chamados', data: qtdStatus }] },
+        options: { plugins: { legend: { display: false } } }
+    });
+</script> 
