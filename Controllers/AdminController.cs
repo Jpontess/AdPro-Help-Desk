@@ -19,7 +19,7 @@ namespace AdProHelpDesk.Controllers
         }
 
         [Authorize(Roles ="Admin")]
-     
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             try
@@ -77,6 +77,9 @@ namespace AdProHelpDesk.Controllers
                     .Include(c => c.Categoria)
                     .Include(c => c.Solicitante)
                     .Include(c => c.Atendente)
+                    .Include(c => c.InteracaoChamados)
+                    .ThenInclude(i => i.Usuario)
+                    .ThenInclude(u => u.FuncaoUsuario)
                     .OrderBy(c => c.DataAbertura)
                     .ToListAsync();
 
@@ -104,8 +107,8 @@ namespace AdProHelpDesk.Controllers
 
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> CriarTickets(string titulo,string descricao, int categoria_Id, int status_Id = 1)
         {
             try
@@ -140,6 +143,7 @@ namespace AdProHelpDesk.Controllers
             }
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> EditarTickets(int id, string titulo, string descricaoInicial, int? TecnicoId,  int categorias_Id, int status_Id)
         {
@@ -188,6 +192,7 @@ namespace AdProHelpDesk.Controllers
 
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> DeletarTicket(int id)
         {
@@ -197,8 +202,20 @@ namespace AdProHelpDesk.Controllers
 
                 if(chamado == null)
                 {
-                    return NotFound();
+                    TempData["Erro"] = "Falha: Ticket não encontrado";
+                    return RedirectToAction("Tickets");
                 }
+                //pegar todas as interações que está associada a este chamado
+                var interacoesDeletar = await _context.InteracaoChamados
+                    .Where(i => i.ChamadoId == id)
+                    .ToListAsync();
+
+                // remover todas alterações se caso tiver
+                if (interacoesDeletar.Any())
+                {
+                     _context.InteracaoChamados.RemoveRange(interacoesDeletar);
+                }
+
                 _context.Chamados.Remove(chamado);
                 await _context.SaveChangesAsync();
 
@@ -208,11 +225,50 @@ namespace AdProHelpDesk.Controllers
             }
             catch(Exception ex)
             {
-                ViewBag.Erro = "Não foi possível excluir esse ticket: " + ex.InnerException;
-                return View(new List<Chamado>());
+                TempData["Erro"] = "Não foi possível excluir esse ticket: " + ex.Message;
+                return RedirectToAction("Tickets");
             }
         }
 
+        [HttpPost]
+        public async Task<IActionResult> AdicionarInteracao(int ChamadoId, string Descricao, bool privado = false)
+        {
+            try
+            {
+
+
+                if (string.IsNullOrWhiteSpace(Descricao))
+                {
+                    TempData["Mensagem"] = "A mensagem não pode estár vazia";
+                }
+                else
+                {
+                    var usuarioId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+                    var novaInteracao = new InteracaoChamado
+                    {
+                        ChamadoId = ChamadoId,
+                        Descricao = Descricao,
+                        UsuarioId = usuarioId,
+                        DataHora = DateTime.Now,
+                        IsPrivado = User.IsInRole("Admin") && privado,
+                    };
+
+                    await _context.InteracaoChamados.AddAsync(novaInteracao);
+                    await _context.SaveChangesAsync();
+                    TempData["Mensagem"] = "Mensagem enviada com sucesso";
+                }
+
+                return RedirectToAction("Tickets", "Admin");
+
+                
+            }
+            catch(Exception ex)
+            {
+                TempData["Mensagem"] = $"Erro:{ex.Message} ao enviar a mensagem, tente novamente";
+                return RedirectToAction("Tickets");
+            }
+        }
         
     }
 

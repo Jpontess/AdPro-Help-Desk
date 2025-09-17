@@ -8,10 +8,24 @@
 	<div class="alert alert-danger">@ViewBag.Erro</div>
 }
 
+<style>
+    .table-container {
+        max-height: 300px; /* Defina a altura máxima que você desejar */
+        overflow-y: auto; /* Adiciona a barra de rolagem vertical quando necessário */
+    }
+
+        .table-container thead th {
+            position: sticky; /* Faz o cabeçalho "grudar" no topo */
+            top: 0;
+            background-color: #ffffff; /* Cor de fundo para não ficar transparente */
+            z-index: 1;
+        }
+</style>
+
 
 
 <!-- Tabela de Tickets -->
-<div class="card shadow-sm border-light p-3">
+<div class="card shadow-sm border-light p-3 text-capitalize">
     <h4 class="text-primary">Meus tickets em abertos</h4>
 
 
@@ -19,86 +33,142 @@
     <div class="text-end">
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#novoTicketModal">Novo Ticket</button>
     </div>
-    <table class="table table-striped mt-2">
-        <thead>
-            <tr>
-                <th>Título</th>
-                <th>Status</th>
-                <th>Técnico</th>
-                <th>Detalhar</th>
-                <th>Editar</th>
-                <th>Excluir</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var c in Model)
-            {
-                <tr>
-                    <td>@c.Titulo</td>
-                    <td>@c.Status?.Descricao</td>
-                    <td>@c.Atendente?.Nome</td>
-                    <td>
-                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editarTicketModal-@c.ChamadoId">Editar</button>
-                    </td>
-                    <td>
-                        <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#detalhesTicketModal-@c.ChamadoId">Detalhes</button>
-                    </td>
-                    <td>
-                        <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deletarTicketModal-@c.ChamadoId">Excluir</button>
-                    </td>
+    <div class="table-container">
+
+    
+        <table class="table table-striped mt-2">
+            <thead>
+                <tr class="text-center text-capitalize">
+                    <th>Título</th>
+                    <th>Status</th>
+                    <th>Técnico</th>
+                    <th>Chat com técnico</th>
+                    <th>Detalhar</th>
+                    <th>Excluir</th>
                 </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr class="text-center">
+                        <td>@c.Titulo</td>
+                        <td>@c.Status?.Descricao</td>
+                        <td>@c.Atendente?.Nome</td>
+                        <td>
+                            <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#chatTicketModal-@c.ChamadoId">
+                                Abrir chat
+                            </button>
+                        </td>
+                    
+                        <td>
+                            <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#detalhesTicketModal-@c.ChamadoId">Detalhes</button>
+                        </td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deletarTicketModal-@c.ChamadoId">Excluir</button>
+                        </td>
+                    </tr>
 
-                <!-- ===== MODAL DETALHES ===== -->
-                <div class="modal fade" id="detalhesTicketModal-@c.ChamadoId" tabindex="-1">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Detalhes do Ticket</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
-                            <div class="modal-body">
-                                <p><strong>ID:</strong> @c.ChamadoId</p>
-                                <p><strong>Título:</strong> @c.Titulo</p>
-                                <p><strong>Descrição:</strong> @c.DescricaoInicial</p>
-                                <p><strong>Status:</strong> @c.Status?.Descricao</p>
-                                <p><strong>Categoria:</strong> @c.Categoria?.Nome</p>
-                                <p><strong>Solicitante:</strong> @c.Solicitante?.Nome</p>
-                                <p><strong>Técnico:</strong> @c.Atendente?.Nome</p>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ===== MODAL DELETAR ===== -->
-                <div class="modal fade" id="deletarTicketModal-@c.ChamadoId" tabindex="-1">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <form asp-action="DeletarTicket" method="post">
+                    <!-- ===== MODAL DETALHES ===== -->
+                    <div class="modal fade" id="detalhesTicketModal-@c.ChamadoId" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
                                 <div class="modal-header">
-                                    <h5 class="modal-title">Excluir Ticket</h5>
+                                    <h5 class="modal-title">Detalhes do Ticket</h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                 </div>
                                 <div class="modal-body">
-                                    <input type="hidden" name="id" value="@c.ChamadoId" />
-                                    <p>Tem certeza que deseja excluir o ticket <strong>@c.Titulo</strong>?</p>
+                                    <p><strong>Ticket:</strong> @c.ChamadoId</p>
+                                    <p><strong>Título:</strong> @c.Titulo</p>
+                                    <p><strong>Descrição:</strong> @c.DescricaoInicial</p>
+                                    <p><strong>Status:</strong> @c.Status?.Descricao</p>
+                                    <p><strong>Categoria:</strong> @c.Categoria?.Nome</p>
+                                    <p><strong>Solicitante:</strong> @c.Solicitante?.Nome</p>
+                                    <p><strong>Técnico:</strong> @c.Atendente?.Nome</p>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                    <button type="submit" class="btn btn-danger">Excluir</button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
                                 </div>
-                            </form>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-            }
-        </tbody>
-    </table>
+                    <!-- ===== MODAL DELETAR ===== -->
+                    <div class="modal fade" id="deletarTicketModal-@c.ChamadoId" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form asp-controller="Usuario" asp-action="DeletarTicket" method="post">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Excluir Ticket</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <input type="hidden" name="id" value="@c.ChamadoId" />
+                                        <p>Tem certeza que deseja excluir o ticket <strong>@c.Titulo</strong>?</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-danger">Excluir</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!--Chat-->
+                    <div class="modal fade" id="chatTicketModal-@c.ChamadoId" tabindex="-1">
+                        <div class="modal-dialog modal-dialog modal-xl">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">@c.Titulo</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                   <div class="modal-body">
+                                        <div class="chat-history mb-3">
+
+                                            @foreach (var interacao in c.InteracaoChamados.Where(i => !i.IsPrivado).OrderBy(i => i.DataHora))
+                                            {
+                                                string messageClass = "message-user"; // Padrão é usuário (à esquerda)
+                                                string nomeExibido = "Eu"; // Se a mensagem é minha
+
+                                                // Verifica se quem enviou a mensagem NÃO sou eu
+                                                if (interacao.UsuarioId != c.SolicitanteId)
+                                                {
+                                                    if (interacao.Usuario?.FuncaoUsuario?.Nome == "Admin")
+                                                    {
+                                                        messageClass = "message-admin";
+                                                        nomeExibido = "Suporte";
+                                                    }
+                                                    else if (interacao.Usuario?.FuncaoUsuario?.Nome == "Tecnico")
+                                                    {
+                                                        messageClass = "message-tecnico";
+                                                        nomeExibido = "Técnico";
+                                                    }
+                                                }
+                                    
+                                                <div class="message @messageClass">
+                                                    <strong>@nomeExibido:</strong>
+                                                    <p class="mb-0">@interacao.Descricao</p>
+                                                    <small class="text-muted">@interacao.DataHora.ToString("dd/MM/yy HH:mm")</small>
+                                                </div>
+                                            }
+                                   </div>
+                                    
+                                    <form asp-action="AdicionarInteracao" asp-controller="Usuario" method="post">
+                                        <input type="hidden" name="ChamadoId" value="@c.ChamadoId" />
+                                        <div class="input-group">
+                                            <textarea name="Descricao" class="form-control" rows="2" placeholder="Digite sua mensagem..." required></textarea>
+                                            <button type="submit" class="btn btn-success">Enviar</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
-
 <!-- Modal Criar -->
 <div class="modal fade" id="novoTicketModal" tabindex="-1" aria-labelledby="novoTicketLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -111,7 +181,7 @@
             </div>
 
             <!-- Formulário -->
-            <form asp-controller="Admin" asp-action="CriarTickets" method="post">
+            <form asp-controller="Usuario" asp-action="CriarTickets" method="post">
                 <div class="modal-body">
 
                     <!-- Título -->
@@ -151,4 +221,22 @@
 
         </div>
     </div>
+</div>
+
+<!--Mensagem-->
+<div class="container text-center p-3">
+    @if (TempData["Mensagem"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @TempData["Mensagem"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @TempData["Erro"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
 </div>

@@ -24,16 +24,27 @@
 		<p class="display-6">@Model.Count(c => c.Status.Descricao == "Resolvido")</p>
 	</div>
 
+
+
+    <div class="container" style="width:500px; height:auto;">
+        @if (TempData["Mensagem"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" role="alert">
+                @TempData["Mensagem"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert" role="alert">
+                @TempData["Erro"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+    </div>
+
 </div>
 
-@if (TempData["Mensagem"] != null)
-{
-    <div class="alert alert-success">@TempData["Mensagem"]</div>
-}
-@if (TempData["Erro"] != null)
-{
-    <div class="alert alert-danger">@TempData["Erro"]</div>
-}
 
 
 
@@ -52,6 +63,7 @@
 				<th>Usuário</th>
 				<th>Departamento</th>
 				<th>Título</th>
+                <th>Chat</th>
                 <th>Editar</th>
                 <th>Detalhar</th>
                 <th>Excluir</th>
@@ -63,12 +75,17 @@
 				<tr>
 					<td>@c.Solicitante?.Nome</td>
 					<td>@c.Solicitante?.Departamento.Nome</td>
-					<td>@c.Titulo</td>			
-		            <td>
-                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editarTicketModal-@c.ChamadoId">Editar</button>
+					<td>@c.Titulo</td>
+                    <td>
+                        <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#chatTicketModal-@c.ChamadoId">
+                            Abrir chat
+                        </button>
                     </td>
                     <td>
                         <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#detalhesTicketModal-@c.ChamadoId">Detalhes</button>
+                    </td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editarTicketModal-@c.ChamadoId">Editar</button>
                     </td>
                     <td>
                         <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deletarTicketModal-@c.ChamadoId">Excluir</button>
@@ -84,7 +101,7 @@
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                             </div>
                             <div class="modal-body">
-                                <p><strong>ID:</strong> @c.ChamadoId</p>
+                                <p><strong>Tickets:</strong> @c.ChamadoId</p>
                                 <p><strong>Título:</strong> @c.Titulo</p>
                                 <p><strong>Descrição:</strong> @c.DescricaoInicial</p>
                                 <p><strong>Status:</strong> @c.Status?.Descricao</p>
@@ -180,7 +197,66 @@
                         </div>
                     </div>
                 </div>
-                
+
+                <!--Chat Modal-->
+                <div class="modal fade" id="chatTicketModal-@c.ChamadoId" tabindex="-1">
+                    <div class="modal-dialog modal-dialog modal-xl">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Chat do Ticket: @c.Titulo</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="chat-history mb-3">
+                                    @foreach (var interacao in c.InteracaoChamados.OrderBy(i => i.DataHora))
+                                    {
+                                        // Lógica para definir a classe CSS e o alinhamento da mensagem
+                                        string messageClass = "message-user"; // Padrão é usuário (à esquerda)
+                                        string nomeExibido = interacao.Usuario?.Nome ?? "Usuário";
+
+                                        if (interacao.Usuario?.FuncaoUsuario?.Nome == "Admin")
+                                        {
+                                            messageClass = "message-admin";
+                                            nomeExibido = "Suporte (Admin)";
+                                        }
+                                        else if (interacao.Usuario?.FuncaoUsuario?.Nome == "Tecnico")
+                                        {
+                                            messageClass = "message-tecnico";
+                                            nomeExibido = $"Técnico ({interacao.Usuario.Nome})";
+                                        }
+
+                                        <div class="message @messageClass">
+                                            @if (interacao.IsPrivado && User.IsInRole("Admin"))
+                                            {
+                                                <span class="badge bg-warning text-dark mb-1">Nota Privada</span>
+                                            }
+                                            <strong>@nomeExibido:</strong>
+                                            <p class="mb-0">@interacao.Descricao</p>
+                                            <small class="text-muted">@interacao.DataHora.ToString("dd/MM/yy HH:mm")</small>
+                                        </div>
+                                    }
+                                </div>
+
+                                <form asp-action="AdicionarInteracao" asp-controller="@ViewContext.RouteData.Values["controller"].ToString()" method="post">
+                                    <input type="hidden" name="ChamadoId" value="@c.ChamadoId" />
+                                    <div class="input-group">
+                                        <textarea name="Descricao" class="form-control" rows="2" placeholder="Digite sua mensagem..." required></textarea>
+                                        <button type="submit" class="btn btn-success">Enviar</button>
+                                    </div>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <div class="form-check mt-2">
+                                            <input class="form-check-input" type="checkbox" name="IsPrivado" value="true" id="isPrivado-@c.ChamadoId">
+                                            <label class="form-check-label" for="isPrivado-@c.ChamadoId">
+                                                Marcar como nota privada
+                                            </label>
+                                        </div>
+                                    }
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 			  }
 		</tbody>
 	</table>
@@ -240,4 +316,5 @@
         </div>
     </div>
 </div>
+
 
