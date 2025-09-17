@@ -1,0 +1,57 @@
+﻿@{
+	ViewData["Title"] = "ADPRO - HelpDesk";
+}
+
+<!-- Dados -->
+<div class="card shadow border-white p-3 mb-3" style="width:30%;">
+    <h4 class="text-primary">Usuário:</h4>
+    @if (User.Identity.IsAuthenticated)
+    {
+        <label class="position-static">Nome: @User.Identity.Name</label>
+        <label class="position-static">E-mail: @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</label>
+        <label class="position-static">Função: @User.FindFirst(System.Security.Claims.ClaimTypes.Role.ToString())?.Value</label>
+    }
+
+</div>
+
+
+<!-- Tabela de Chamados -->
+<div class="card shadow-sm p-3">
+    <h4 class=" text-primary">Tickets atribuídos a mim</h4>
+    <button class="btn btn-primary mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#divRolavel">
+        Mostrar/Ocultar Chamados
+    </button>
+
+    <table id="divRolavel" class=" table table-striped table-bordered border-secondary mt-3">
+
+        <thead>
+            <tr>
+                <th>Ticket</th>
+                <th>Título</th>
+                <th>Status</th>
+                <th>Categoria</th>
+                <th>Solicitante</th>
+                <th>Técnico</th>
+                <th>SLA</th>
+                <th>Abertura</th>
+                <th>Fechamento</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.ChamadoId</td>
+                    <td>@c.Titulo</td>
+                    <td>@c.Status.Descricao</td>
+                    <td>@c.Categoria.Nome</td>
+                    <td>@c.Solicitante.Nome</td>
+                    <td>@c.Atendente?.Nome</td>
+                    <td>@c.SlaHoras</td>
+                    <td>@c.DataAbertura.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@c.DataFechamento?.ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

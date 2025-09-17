@@ -78,7 +78,7 @@ namespace AdProHelpDesk.Controllers
                 return usuario.FuncaoUsuario.Nome switch
                 {
                     "Admin" => RedirectToAction("Index", "Admin"),
-                    "Suporte" => RedirectToAction("Index", "Suporte"),
+                    "Suporte" => RedirectToAction("Index", "Tecnico"),
                     _ => RedirectToAction("Index", "Usuario")
                 };
 

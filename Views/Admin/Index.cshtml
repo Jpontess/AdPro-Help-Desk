@@ -31,7 +31,7 @@
         Mostrar/Ocultar Chamados
     </button>
 
-    <table id="divRolavel" class="collapse table table-striped mt-3">
+    <table id="divRolavel" class="collapse table table-striped table-bordered border-secondary mt-3">
         
          <thead>
                 <tr>
@@ -41,7 +41,9 @@
                     <th>Categoria</th>
                     <th>Solicitante</th>
                     <th>Técnico</th>
-                    <th>Data Abertura</th>
+                    <th>SLA</th>
+                    <th>Abertura</th>
+                    <th>Fechamento</th>
                 </tr>
          </thead>
          <tbody>
@@ -54,7 +56,9 @@
                   <td>@c.Categoria.Nome</td>
                   <td>@c.Solicitante.Nome</td>
                   <td>@c.Atendente?.Nome</td>
+                  <td>@c.SlaHoras</td>
                   <td>@c.DataAbertura.ToString("dd/MM/yyyy HH:mm")</td>
+                  <td>@c.DataFechamento?.ToString("dd/MM/yyyy HH:mm")</td>
                 </tr>
              }
          </tbody>
@@ -65,7 +69,7 @@
             <!-- Categorias de problemas -->
 <div class="card shadow border-white p-3 mt-3">
     <div class="container mt-4">
-        <h3 class="mb-4 text-primary">📊 Dashboard de Chamados</h3>
+        <h3 class="mb-4 text-primary">Análises</h3>
 
 
         <div class="row">
