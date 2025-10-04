@@ -12,14 +12,36 @@
   
 
 <!-- Dados -->
-<div class="card shadow border-white p-3 mb-3" style="width:30%;">
-    <h4 class="text-primary">Usuário:</h4>
-    @if (User.Identity.IsAuthenticated)
-    {
-        <label class="position-static">Nome: @User.Identity.Name</label>
-        <label class="position-static">E-mail: @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</label>
-        <label class="position-static">Função: @User.FindFirst(System.Security.Claims.ClaimTypes.Role.ToString())?.Value</label>
-    }
+<div class="d-flex">
+    <div class="card shadow border-white p-3 mb-3 me-auto" style="width:30%;">
+        <div class="d-flex justify-content-center align-items-center">
+
+            <div>
+               <img src="~/img/user-icon-design-free-png.png" alt="Ícone do Usuário" style="width:100px; height:100px; border-radius: 50%;" />
+            </div>
+   
+                <div class="ms-4">
+                    <h4 class="text-primary">Usuário:</h4>
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <label class="position-static">Nome: @User.Identity.Name</label>
+                        <label class="position-static">E-mail: @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</label>
+                        <label class="position-static">Função: @User.FindFirst(System.Security.Claims.ClaimTypes.Role.ToString())?.Value</label>
+                    }
+                </div>
+        </div>
+    </div>
+
+    <div class="card shadow-none border-white mb-3" style="width:15%; height:10%; border-radius:6%">
+        <div class="text-center">
+
+            <p id="data" class="mb-1">@ViewBag.Hoje</p>
+            <p id="horas" class="mb-1">@ViewBag.Horas</p>
+
+        </div>
+
+
+    </div>
 </div>
 
 
@@ -29,7 +51,7 @@
         Mostrar/Ocultar Chamados
     </button>
 
-    <table id="divRolavel" class="collapse table table-striped mt-3">
+    <table id="divRolavel" class="collapse table table-striped  mt-3">
 
         <thead>
             <tr>
@@ -53,12 +75,10 @@
                     <td>@c.Atendente?.Nome</td>
                     <td>@c.DataAbertura.ToString("dd/MM/yyyy HH:mm")</td>
                     <td>@c.DataFechamento?.ToString("dd/MM/yyyy HH:mm")</td>
+                    
                 </tr>
-
                
             }
         </tbody>
     </table>
 </div>
-
-

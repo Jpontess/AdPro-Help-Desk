@@ -9,27 +9,27 @@
 }
 <!-- Cards de Resumo -->
 <div class="d-flex gap-3 mb-4">
-    <div class="card shadow p-3" style="width: 200px;">
+    <div class="card shadow p-3 text-center me-auto" style="width: 300px;">
         <h5 class="text-primary">Total de Chamados</h5>
         <p class="display-6">@Model.Count</p>
 	</div>
 
-	<div class="card shadow p-3" style="width: 200px;">
+    <div class="card shadow p-3 text-center" style="width: 300px;">
 		<h5 class="text-primary">Chamados Abertos</h5>
 		<p class="display-6">@Model.Count(c => c.Status.Descricao == "Novo" || c.Status.Descricao == "Em andamento")</p>
 	</div>
 
-	<div class="card shadow p-3" style="width: 200px;">
+    <div class="card shadow p-3 text-center" style="width: 300px;">
 		<h5 class="text-primary">Chamados Resolvidos</h5>
 		<p class="display-6">@Model.Count(c => c.Status.Descricao == "Resolvido")</p>
 	</div>
 
 
-
+    
     <div class="container" style="width:500px; height:auto;">
         @if (TempData["Mensagem"] != null)
         {
-            <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" role="alert">
+            <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" style="width:90%" role="alert">
                 @TempData["Mensagem"]
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
@@ -42,6 +42,7 @@
             </div>
         }
     </div>
+    
 
 </div>
 
@@ -57,9 +58,13 @@
 	<div class="text-end">
 		<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#novoTicketModal">Novo Ticket</button>
 	</div>
-	<table class="table table-striped mt-2">
+
+    <!--Tabela-->
+    <div class="table-container">
+	<table class="table table-striped  mt-2">
 		<thead>
-			<tr>
+			<tr class="text-center">
+                <th>Tickets</th>
 				<th>Usuário</th>
 				<th>Departamento</th>
 				<th>Título</th>
@@ -72,23 +77,30 @@
 		<tbody>
 			@foreach (var c in Model)
 			{
-				<tr>
+				<tr class="text-center">
+                    <td>@c.ChamadoId</td>
 					<td>@c.Solicitante?.Nome</td>
-					<td>@c.Solicitante?.Departamento.Nome</td>
+					<td>@c.Solicitante?.Departamento?.Nome</td>
 					<td>@c.Titulo</td>
                     <td>
                         <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#chatTicketModal-@c.ChamadoId">
-                            Abrir chat
+                            <i class="bi bi-chat-dots me-1"></i> Abrir Chat
                         </button>
                     </td>
                     <td>
-                        <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#detalhesTicketModal-@c.ChamadoId">Detalhes</button>
+                        <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#detalhesTicketModal-@c.ChamadoId">
+                            <i class="bi bi-info-circle me-1"></i>Detalhes
+                        </button>
                     </td>
                     <td>
-                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editarTicketModal-@c.ChamadoId">Editar</button>
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editarTicketModal-@c.ChamadoId">
+                            <i class="bi bi-pencil-square me-1"></i>Editar
+                        </button>
                     </td>
                     <td>
-                        <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deletarTicketModal-@c.ChamadoId">Excluir</button>
+                        <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deletarTicketModal-@c.ChamadoId">
+                            <i class="bi bi-trash me-1"></i>Excluir
+                        </button>
                     </td>
 				</tr>
 
@@ -97,7 +109,7 @@
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title">Detalhes do Ticket</h5>
+                                <h5 class="modal-title text-primary">Detalhes do Ticket</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                             </div>
                             <div class="modal-body">
@@ -122,7 +134,7 @@
                             <div class="modal-content">
                                 <form asp-controller="Admin" asp-action="EditarTickets" method="post">
                                     <div class="modal-header">
-                                        <h5 class="modal-title">Editar Ticket</h5>
+                                        <h5 class="modal-title text-primary">Editar Ticket</h5>
                                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                     </div>
                                     <div class="modal-body">
@@ -182,7 +194,7 @@
                         <div class="modal-content">
                             <form asp-action="DeletarTicket" method="post">
                                 <div class="modal-header">
-                                    <h5 class="modal-title">Excluir Ticket</h5>
+                                    <h5 class="modal-title text-danger">Excluir Ticket</h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                 </div>
                                 <div class="modal-body">
@@ -203,7 +215,7 @@
                     <div class="modal-dialog modal-dialog modal-xl">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title">Chat do Ticket: @c.Titulo</h5>
+                                <h5 class="modal-title text-primary">Chat do Ticket: @c.Titulo</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                             </div>
                             <div class="modal-body">
@@ -243,7 +255,7 @@
                                         <textarea name="Descricao" class="form-control" rows="2" placeholder="Digite sua mensagem..." required></textarea>
                                         <button type="submit" class="btn btn-success">Enviar</button>
                                     </div>
-                                    @if (User.IsInRole("Admin"))
+                                    @* @if (User.IsInRole("Admin"))
                                     {
                                         <div class="form-check mt-2">
                                             <input class="form-check-input" type="checkbox" name="IsPrivado" value="true" id="isPrivado-@c.ChamadoId">
@@ -251,7 +263,7 @@
                                                 Marcar como nota privada
                                             </label>
                                         </div>
-                                    }
+                                    } *@
                                 </form>
                             </div>
                         </div>
@@ -260,6 +272,7 @@
 			  }
 		</tbody>
 	</table>
+    </div>
 </div>
 
 

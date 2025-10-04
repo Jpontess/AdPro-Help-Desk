@@ -12,15 +12,39 @@
 }
 
 <!-- Dados -->
-<div class="card shadow border-white p-3 mb-3" style="width:30%;">
-    <h4 class="text-primary">Usuário:</h4>
-    @if (User.Identity.IsAuthenticated)
-    {
-        <label class="position-static">Nome: @User.Identity.Name</label>
-        <label class="position-static">E-mail: @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</label>
-        <label class="position-static">Função: @User.FindFirst(System.Security.Claims.ClaimTypes.Role.ToString())?.Value</label>
-    }
+<div class="d-flex">
+    <div class="card shadow border-white p-3 mb-3 me-auto " style="width:30%">
 
+        <div class="d-flex justify-content-center align-items-center">
+
+            <div>
+                <img src="~/img/user-icon-design-free-png.png" alt="Ícone do Usuário" style="width:100px; height:100px; border-radius: 50%;" />
+            </div>
+
+            <div class="ms-4">
+                <h4 class="text-primary">Usuário</h4>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <p class="mb-1"><strong>Nome:</strong> @User.Identity.Name</p>
+                    <p class="mb-1"><strong>E-mail:</strong> @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</p>
+                    <p class="mb-0"><strong>Função:</strong> @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</p>
+                }
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="card shadow-none border-white mb-3" style="width:15%; height:10%; border-radius:6%">
+        <div class="text-center">
+
+            <p id="data" class="mb-1">@ViewBag.Hoje</p>
+            <p id="horas" class="mb-1">@ViewBag.Horas</p>
+
+        </div>
+
+
+    </div>
 </div>
 
 
@@ -28,64 +52,63 @@
 <div class="card shadow-sm p-3">
     <h4 class=" text-primary">Tickets</h4>
     <button class="btn btn-primary mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#divRolavel">
-        Mostrar/Ocultar Chamados
+        Mostrar/Ocultar Tickets
     </button>
-
-    <table id="divRolavel" class="collapse table table-striped table-bordered border-secondary mt-3">
-        
-         <thead>
-                <tr>
-                    <th>Ticket</th>
-                    <th>Título</th>
-                    <th>Status</th>
-                    <th>Categoria</th>
-                    <th>Solicitante</th>
-                    <th>Técnico</th>
-                    <th>SLA</th>
-                    <th>Abertura</th>
-                    <th>Fechamento</th>
-                </tr>
-         </thead>
-         <tbody>
-            @foreach (var c in Model)
-            {
-                <tr>
-                  <td>@c.ChamadoId</td>
-                  <td>@c.Titulo</td>
-                  <td>@c.Status.Descricao</td>
-                  <td>@c.Categoria.Nome</td>
-                  <td>@c.Solicitante.Nome</td>
-                  <td>@c.Atendente?.Nome</td>
-                  <td>@c.SlaHoras</td>
-                  <td>@c.DataAbertura.ToString("dd/MM/yyyy HH:mm")</td>
-                  <td>@c.DataFechamento?.ToString("dd/MM/yyyy HH:mm")</td>
-                </tr>
-             }
-         </tbody>
-    </table>
+    <div class="table-container me-2">
+        <table id="divRolavel" class="collapse table table-striped mt-3">
+             <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Título</th>
+                        <th>Status</th>
+                        <th>Categoria</th>
+                        <th>Solicitante</th>
+                        <th>Técnico</th>
+                        <th>SLA</th>
+                        <th>Abertura</th>
+                        <th>Fechamento</th>
+                    </tr>
+             </thead>
+             <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                      <td>@c.ChamadoId</td>
+                      <td>@c.Titulo</td>
+                      <td>@c.Status.Descricao</td>
+                      <td>@c.Categoria.Nome</td>
+                      <td>@c.Solicitante.Nome</td>
+                      <td>@c.Atendente?.Nome</td>
+                      <td>@c.SlaHoras</td>
+                      <td>@c.DataAbertura.ToString("dd/MM/yyyy HH:mm")</td>
+                      <td>@c.DataFechamento?.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                 }
+             </tbody>
+        </table>
+    </div>
 </div>
 
 
             <!-- Categorias de problemas -->
 <div class="card shadow border-white p-3 mt-3">
+    <h3 class="text-primary me-3">Análises</h3>
     <div class="container mt-4">
-        <h3 class="mb-4 text-primary">Análises</h3>
 
-
-        <div class="row">
+        <div class="d-flex">
             <!-- Gráfico de Categorias -->
-            <div class="col-md-6 col-lg-4">
+            <div class="col-md-6 col-lg-4 me-5">
                 <div class="card shadow-sm p-3">
                     <h6 class="card-title text-center">Chamados por Categoria</h6>
-                    <canvas id="chartCategorias" height="300"></canvas>
+                    <canvas id="chartCategorias"></canvas>
                 </div>
             </div>
 
             <!-- Gráfico de Status -->
-            <div class="col-md-6 col-lg-4">
+            <div class="col-md-6 col-lg-4 ">
                 <div class="card shadow-sm p-3">
                     <h6 class="card-title text-center">Chamados por Status</h6>
-                    <canvas id="chartStatus" height="300"></canvas>
+                    <canvas id="chartStatus" height="335"></canvas>
                 </div>
             </div>
         </div>

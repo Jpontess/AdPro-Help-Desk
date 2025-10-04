@@ -54,6 +54,14 @@ namespace AdProHelpDesk.Controllers
                     .OrderByDescending(c => c.DataAbertura)
                     .ToListAsync();
 
+                //ViewBag das horas e data
+
+                var horas_Agora = TimeOnly.FromDateTime(DateTime.Now);
+                var Hoje = DateOnly.FromDateTime(DateTime.Now);
+
+                ViewBag.Hoje = Hoje;
+                ViewBag.Horas = horas_Agora;
+
                 return View(chamado);
             }
             catch (Exception ex)
@@ -80,7 +88,7 @@ namespace AdProHelpDesk.Controllers
                     .Include(c => c.InteracaoChamados)
                     .ThenInclude(i => i.Usuario)
                     .ThenInclude(u => u.FuncaoUsuario)
-                    .OrderBy(c => c.DataAbertura)
+                    .OrderByDescending(c => c.ChamadoId)
                     .ToListAsync();
 
                 var categorias = await _context.CategoriaChamados.ToListAsync();
@@ -90,7 +98,7 @@ namespace AdProHelpDesk.Controllers
                 ViewBag.Status = status;
 
                 var tecnico = await _context.Usuarios
-                    .Where(t => t.FuncaoUsuarioId == 2)
+                    .Where(t => t.FuncaoUsuarioId == 2 || t.FuncaoUsuarioId == 1)
                     .ToListAsync();
 
                 ViewBag.Tecnicos = tecnico;
@@ -154,7 +162,8 @@ namespace AdProHelpDesk.Controllers
                 var chamado = await _context.Chamados.FindAsync(id);
                 if(chamado == null)
                 {
-                    return NotFound();
+                    TempData["Mensagem"] = "Esse chamado não existe!!!";
+                    return RedirectToAction("Tickets");
                 }
 
                 chamado.Titulo = titulo;

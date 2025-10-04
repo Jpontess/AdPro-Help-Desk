@@ -44,10 +44,11 @@ body {
 
 body {
     margin: 0px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: Calibri, Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.sidebar {
+.sidebar 
+{
     background-color: #0066FF;
     color: white;
     min-height: 100vh; /* Faz a sidebar ocupar a tela toda */
@@ -60,31 +61,123 @@ body {
         margin-bottom: 20px;
     }
 
-    .sidebar a {
+    .sidebar a
+    {
         color: white;
         text-decoration: none;
         padding: 15px;
         border-radius: 50px;
         display: block;
         font-size: 12px;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-family: Calibri, Tahoma, Geneva, Verdana, sans-serif;
     }
 
-        .sidebar a:hover {
+        .sidebar a:hover 
+        {
             background-color: #495057;
         }
 
-.content {
+.content 
+{
     background: #f8f9fa;
 }
 
-h6 {
-    color: #090909;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+
+
+.card-header 
+{
+    width: 600px;
 }
 
 
+.table-container
+{
+    max-height: 300px; /* Defina a altura máxima que você desejar */
+    overflow-y: auto; /* Adiciona a barra de rolagem vertical quando necessário */
+}
 
-.card-header {
-    width: 600px;
+.table-container thead th {
+    position: sticky; /* Faz o cabeçalho "grudar" no topo */
+    top: 0;
+    background-color: #ffffff; /* Cor de fundo para não ficar transparente */
+    z-index: 1;
+}
+
+/* Estilo geral da sidebar azul */
+.sidebar-azul {
+    background-color: #0d6efd; /* Azul primário do Bootstrap, igual ao da sua foto */
+    color: white;
+    min-height: 100vh;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    position: fixed; /* A propriedade mágica que fixa o elemento na tela */
+    top: 0; /* Alinha o menu no topo da tela */
+    left: 0; /* Alinha o menu na esquerda da tela */
+    height: 100vh; /* Garante que o menu tenha sempre 100% da altura da tela */
+    width: 280px; /* Definimos uma largura fixa para o menu */
+    z-index: 1000;
+}
+
+    /* Cabeçalho da sidebar com logo e título */
+    .sidebar-azul .sidebar-header {
+        margin-bottom: 2rem;
+    }
+
+    /* Estilo da Logo para ficar dentro de um círculo branco */
+    .sidebar-azul .sidebar-logo {
+        background-color: white;
+        border-radius: 50%; /* Deixa a imagem perfeitamente redonda */
+        width: 120px; /* Tamanho da logo */
+        height: 120px;
+        padding: 10px; /* Espaçamento interno para a imagem não colar na borda */
+        object-fit: contain; /* Garante que a imagem caiba sem distorcer */
+        border: 3px solid #0b5ed7; /* Borda azul um pouco mais escura */
+    }
+
+    /* Links de Navegação */
+    .sidebar-azul .nav-link {
+        color: rgba(255, 255, 255, 0.9); /* Branco com leve transparência */
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.25rem;
+        border-radius: 6px;
+        transition: background-color 0.2s ease-in-out;
+    }
+
+        /* Efeito HOVER (passar o mouse) nos links */
+        .sidebar-azul .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1); /* Efeito de brilho sutil */
+            color: white;
+        }
+
+        /* Estilo do link ATIVO (página atual) */
+        .sidebar-azul .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.2); /* Fica um pouco mais claro que o hover */
+            font-weight: 600;
+            color: white;
+        }
+
+    /* Botão Sair customizado - para não usar aquele vermelho que destoa */
+    .sidebar-azul .btn-sair {
+        background-color: transparent;
+        border: 2px solid rgba(255, 255, 255, 0.7);
+        color: rgba(255, 255, 255, 0.9);
+        padding: 0.6rem;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .sidebar-azul .btn-sair:hover {
+            background-color: white;
+            color: #0d6efd; /* Inverte as cores no hover */
+        }
+
+.conteudo-principal {
+    position: relative; /* Define um contexto de posicionamento */
+    left: 280px; /* Move o bloco para a direita */
+    width: calc(100% - 280px); /* E define a largura como o espaço que sobrou */
+    padding: 2rem;
+    font-family: Calibri;
 }
