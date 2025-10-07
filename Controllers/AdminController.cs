@@ -278,7 +278,16 @@ namespace AdProHelpDesk.Controllers
                 return RedirectToAction("Tickets");
             }
         }
+
+        public IActionResult BaseDeConhecimento()
+        {
+            return View();
+        }
         
+        public IActionResult Help()
+        {
+            return View();
+        }
     }
 
 }

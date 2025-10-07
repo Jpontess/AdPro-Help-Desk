@@ -137,9 +137,9 @@
                                                     if (interacao.Usuario?.FuncaoUsuario?.Nome == "Admin")
                                                     {
                                                         messageClass = "message-admin";
-                                                        nomeExibido = "Suporte";
+                                                        nomeExibido = $"Suporte ({interacao.Usuario.Nome})";
                                                     }
-                                                    else if (interacao.Usuario?.FuncaoUsuario?.Nome == "Tecnico")
+                                                    else if (interacao.Usuario?.FuncaoUsuario?.Nome == "Suporte")
                                                     {
                                                         messageClass = "message-tecnico";
                                                         nomeExibido = "Técnico";

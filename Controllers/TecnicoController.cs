@@ -28,7 +28,7 @@ namespace AdProHelpDesk.Controllers
             try
             {
                 id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
-
+                
                 var chamado = await _context.Chamados
                     .Where(c => c.AtendenteId == id || c.SolicitanteId == id)
                     .Include(c => c.Status)
@@ -69,6 +69,9 @@ namespace AdProHelpDesk.Controllers
                     .Where(b => b.Status.Descricao != "Resolvido")
                     .Where(b => b.Atendente == null || b.Atendente.Id == usuarioId)
                     .Include(b => b.Solicitante.Departamento)
+                    .Include(b => b.InteracaoChamados)
+                    .ThenInclude(i => i.Usuario)
+                    .ThenInclude(u => u.FuncaoUsuario)
                     .Include(c => c.Status)
                     .Include(c => c.Categoria)
                     .Include(c => c.Solicitante)
@@ -86,9 +89,18 @@ namespace AdProHelpDesk.Controllers
                     .ToListAsync();
                 ViewBag.TicketsResolvidos = ticketsResolvidos.Count();
 
-                var prioridadeTickets = await _context.CategoriaChamados.ToListAsync();
-                ViewBag.Categorias = prioridadeTickets;
+                var categorias = await _context.CategoriaChamados.ToListAsync();
+                ViewBag.Categorias = categorias;
 
+
+                var status = await _context.StatusChamados.ToListAsync();
+                ViewBag.Status = status;
+
+                var tecnico = await _context.Usuarios
+                    .Where(t => t.FuncaoUsuarioId == 2 || t.FuncaoUsuarioId == 1)
+                    .ToListAsync();
+
+                ViewBag.Tecnicos = tecnico;
 
                 return View(buscar_Dados);
             }
@@ -130,5 +142,140 @@ namespace AdProHelpDesk.Controllers
                 return RedirectToAction("Tickets","Tecnico");
             }
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Deletar(int? id)
+        {
+            try
+            {
+                var chamado = await _context.Chamados.FindAsync(id);
+
+                if (chamado == null)
+                {
+                    TempData["Erro"] = $"Não foi encotrado nenhum chamado com esse id: {id}";
+                    return RedirectToAction("Tickets");
+                }
+
+                var interacaoDeletar = await _context.InteracaoChamados
+                    .Where(i => i.ChamadoId == id)
+                    .ToListAsync();
+
+                if (interacaoDeletar.Any())
+                {
+                    _context.InteracaoChamados.RemoveRange(interacaoDeletar);
+                }
+
+                TempData["Mensagem"] = $"Chamado {chamado.Titulo} foi excluído com sucesso!";
+
+                _context.Chamados.Remove(chamado);
+
+                _context.Remove(chamado);
+                await _context.SaveChangesAsync();
+            }
+            catch(Exception ex)
+            {
+                ViewBag.Erro = $"Não foi possível excluir o chamado {ex.Message}";
+            }
+
+            return RedirectToAction("Tickets");
+        }
+
+        public async Task<IActionResult> EditarChamado (int id, string titulo, string descricao, int categoria_id, int Status_Id, int? tecnico)
+        {
+            try
+            {
+                var chamadoId = await _context.Chamados.FindAsync(id);
+
+                if(chamadoId == null)
+                {
+                    TempData["Erro"] = $"{chamadoId?.Titulo} não foi encotrado";
+                    return RedirectToAction("Tickets");
+                }
+
+                chamadoId!.Titulo = titulo;
+                chamadoId.DescricaoInicial = descricao;
+                chamadoId.CategoriaId = categoria_id;
+                chamadoId.StatusId = Status_Id;
+                chamadoId.AtendenteId = tecnico;
+
+                const int CHAMADORESOLVIDO_ID = 3;
+
+                if (Status_Id == CHAMADORESOLVIDO_ID)
+                {
+                    if (chamadoId.DataFechamento == null)
+                    {
+                        chamadoId.DataFechamento = DateTime.Now;
+                    }
+                }
+                else
+                {
+                    chamadoId.DataFechamento = null;
+                }
+
+                _context.Update(chamadoId);
+                await _context.SaveChangesAsync();
+
+                TempData["Mensagem"] = $"Ticket {chamadoId.ChamadoId} atualizado com sucesso";
+
+            }
+            catch (Exception ex)
+            {
+                TempData["Erro"] = "Erro ao atualizar ticket: " + ex.InnerException;
+            }
+
+            return RedirectToAction("Tickets");
+
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AdicionarInteracao(int ChamadoId, string Descricao, bool privado = false)
+        {
+            try
+            {
+
+
+                if (string.IsNullOrWhiteSpace(Descricao))
+                {
+                    TempData["Mensagem"] = "A mensagem não pode estár vazia";
+                }
+                else
+                {
+                    var usuarioId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+                    var novaInteracao = new InteracaoChamado
+                    {
+                        ChamadoId = ChamadoId,
+                        Descricao = Descricao,
+                        UsuarioId = usuarioId,
+                        DataHora = DateTime.Now,
+                        IsPrivado = false
+                    };
+
+                    await _context.InteracaoChamados.AddAsync(novaInteracao);
+                    await _context.SaveChangesAsync();
+                    TempData["Mensagem"] = "Mensagem enviada com sucesso";
+                }
+
+                return RedirectToAction("Tickets");
+
+
+            }
+            catch (Exception ex)
+            {
+                TempData["Mensagem"] = $"Erro:{ex.Message} ao enviar a mensagem, tente novamente";
+                return RedirectToAction("Tickets");
+            }
+        }
+
+        public IActionResult BaseDeConhecimento()
+        {
+            return View();
+        }
+
+        public IActionResult Help()
+        {
+            return View();
+        }
+
     }
 }

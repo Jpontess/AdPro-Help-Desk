@@ -42,7 +42,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="ChatComIA" class="nav-link">
+                            <a href="#" class="nav-link">
                                 <i class="bi-chat-dots me-2"></i> Chat com a IA
                             </a>
                         </li>
@@ -52,22 +52,31 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
+                        <a href="BaseDeConhecimento"  class="nav-link">
                                 <i class="bi-book me-2"></i> Base de conhecimento
-                            </a>
+                        </a>
+                        </li>
+                        <li>
+                        <a href="Help" class="nav-link">
+                            <i class="bi bi-question-circle me-2"></i> Ajuda
+                        </a>
                         </li>
                         <li class="nav-item">
                             <a href="#" class="nav-link">
                                 <i class="bi-gear me-2"></i> Configurações
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="bi-bar-chart me-2"></i> Análises
-                            </a>
-                        </li>
-                    </ul>
 
+                        @if(User.Identity!.IsAuthenticated && User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="bi-bar-chart me-2"></i> Análises
+                                    </a>
+                            </li>
+                        }
+                    </ul>
+                    
                     <div class="mt-auto">
                         <form asp-controller="Account" asp-action="Login" method="post">
                             <button type="submit" class="btn btn-danger w-100">

@@ -3,6 +3,10 @@
 	ViewData["Title"] = "ADPRO - HelpDesk";
 }
 
+@if(ViewBag.Erro != null)
+{
+    <p>@ViewBag.Erro</p>
+}
 
 
 <!-- Cards de Resumo -->
@@ -130,7 +134,7 @@
                         <div class="modal fade" id="editarTicketModal-@c.ChamadoId" tabindex="-1">
                             <div class="modal-dialog">
                                 <div class="modal-content">
-                                    <form asp-controller="Admin" asp-action="EditarTickets" method="post">
+                                    <form asp-controller="Tecnico" asp-action="EditarChamado" method="post">
                                         <div class="modal-header">
                                             <h5 class="modal-title text-primary">Editar Ticket</h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -143,34 +147,34 @@
                                             </div>
                                             <div class="mb-3">
                                                 <label>Descrição</label>
-                                                <textarea class="form-control" name="DescricaoInicial" required>@c.DescricaoInicial</textarea>
+                                                <textarea class="form-control" name="Descricao" required>@c.DescricaoInicial</textarea>
                                             </div>
                                             <div class="mb-3">
                                                 <label>Categoria</label>
-                                                <select class="form-select" name="categorias_Id" required>
-                                                    @* @foreach (var cat in ViewBag.Categorias)
+                                                <select class="form-select" name="categoria_Id" required>
+                                                    @foreach (var cat in ViewBag.Categorias)
                                                     {
                                                         <option value="@cat.Id" selected="@(c.CategoriaId == cat.Id ? "selected" : "")">@cat.Nome</option>
-                                                    } *@
+                                                    }
                                                 </select>
                                             </div>
                                             <div class="mb-3">
                                                 <label>Status</label>
                                                 <select class="form-select" id="status" name="status_Id" required>
-                                                    @* @foreach (var st in ViewBag.Status)
+                                                    @foreach (var st in ViewBag.Status)
                                                     {
                                                         <option value="@st.Id" selected="@(c.StatusId == st.Id ? "selected" : null)">@st.Descricao</option>
-                                                    } *@
+                                                    }
                                                 </select>
                                             </div>
                                             <div class="mb-3">
                                                 <label>Técnico</label>
-                                                <select class="form-select" name="TecnicoId">
+                                                <select class="form-select" name="tecnico">
 
-                                                    @* @foreach (var tec in ViewBag.Tecnicos)
+                                                    @foreach (var tec in ViewBag.Tecnicos)
                                                     {
                                                         <option value="@tec.Id" selected="@(c.AtendenteId == tec.Id ? "selected" : "")">@tec.Nome</option>
-                                                    } *@
+                                                    }
                                                 </select>
 
                                             </div>
@@ -190,7 +194,7 @@
                         <div class="modal fade" id="deletarTicketModal-@c.ChamadoId" tabindex="-1">
                             <div class="modal-dialog">
                                 <div class="modal-content">
-                                    <form asp-action="DeletarTicket" method="post">
+                                    <form asp-controller="Tecnico" asp-action="Deletar" method="post">
                                         <div class="modal-header">
                                             <h5 class="modal-title text-danger">Excluir Ticket</h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -222,28 +226,37 @@
                                             {
                                                 // Lógica para definir a classe CSS e o alinhamento da mensagem
                                                 string messageClass = "message-user"; // Padrão é usuário (à esquerda)
-                                                string nomeExibido = interacao.Usuario?.Nome ?? "Usuário";
+                                                string nomeExibido = $"{interacao.Usuario?.Nome} ({interacao.Usuario?.FuncaoUsuario.Nome})";
+                                                bool IsSupporte = false;
 
                                                 if (interacao.Usuario?.FuncaoUsuario?.Nome == "Admin")
                                                 {
                                                     messageClass = "message-admin";
                                                     nomeExibido = "Suporte (Admin)";
+                                                    IsSupporte = true;
+
                                                 }
-                                                else if (interacao.Usuario?.FuncaoUsuario?.Nome == "Tecnico")
+                                                else if (interacao.Usuario?.FuncaoUsuario?.Nome == "Suporte")
                                                 {
                                                     messageClass = "message-tecnico";
-                                                    nomeExibido = $"Técnico ({interacao.Usuario.Nome})";
-                                                }
+                                                    nomeExibido = $"Eu";
+                                                    IsSupporte = true;
+                                            }
+                                            string alignMentClass = IsSupporte ? "message-right" : "messagem-left";
 
-                                                <div class="message @messageClass">
-                                                    @if (interacao.IsPrivado && User.IsInRole("Admin"))
-                                                    {
-                                                        <span class="badge bg-warning text-dark mb-1">Nota Privada</span>
-                                                    }
-                                                    <strong>@nomeExibido:</strong>
-                                                    <p class="mb-0">@interacao.Descricao</p>
-                                                    <small class="text-muted">@interacao.DataHora.ToString("dd/MM/yy HH:mm")</small>
+                                            <div class="message-container @alignMentClass">
+                                                <div class="message-bubble @messageClass">
+                                                    <div class="message-header">
+                                                        <strong>@nomeExibido</strong>
+                                                    </div>
+                                                    <div class="message-content">
+                                                        <p class="mb-0">@interacao.Descricao</p>
+                                                    </div>
+                                                    <div class="message-footer">
+                                                        <span class="text-muted">@interacao.DataHora.ToString("dd/MM/yyyy HH:mm")</span>
+                                                    </div>
                                                 </div>
+                                            </div>
                                             }
                                         </div>
 
@@ -253,15 +266,7 @@
                                                 <textarea name="Descricao" class="form-control" rows="2" placeholder="Digite sua mensagem..." required></textarea>
                                                 <button type="submit" class="btn btn-success">Enviar</button>
                                             </div>
-                                            @* @if (User.IsInRole("Admin"))
-                                    {
-                                        <div class="form-check mt-2">
-                                            <input class="form-check-input" type="checkbox" name="IsPrivado" value="true" id="isPrivado-@c.ChamadoId">
-                                            <label class="form-check-label" for="isPrivado-@c.ChamadoId">
-                                                Marcar como nota privada
-                                            </label>
-                                        </div>
-                                    } *@
+                                  
                                         </form>
                                     </div>
                                 </div>
@@ -327,3 +332,4 @@
         </div>
     </div>
 </div>
+

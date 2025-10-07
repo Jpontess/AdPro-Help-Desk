@@ -1,0 +1,107 @@
+﻿<div class="card shadow-sm border-bottom p-4 m-3" style="min-height:30vh">
+	<h3 class="text-primary text-center p-2">Como podemos ajudar ?</h3>
+	<h6 class="text-lg-center p-1">
+		Encontre resposta rápidas para as suas
+		dúvidas ou entre em contato com nossa
+		equipe de suporte.
+	</h6>
+
+
+	<div class="d-flex justify-content-center m-3">
+
+		<button class="btn btn-primary me-3">
+			Guias Rápidos
+		</button>
+
+		<button class="btn btn-primary me-3">
+			Perguntas Frequentes
+		</button>
+
+		<button class="btn btn-primary me-3">
+			Tutoriais em Vídeos
+		</button>
+
+		<button class="btn btn-primary">
+			Contatar Suporte
+		</button>
+
+	</div>
+</div>
+
+<div class="card shadow-sm border-bottom p-4 m-3" style="min-height:50vh">
+	<h3 class="text-center text-primary">Perguntas Frequentes</h3>
+
+	<div class="d-flex">
+
+		<div class="card shadow-sm border-dark m-3" style="width:45%; min-height:40vh">
+			<menu>
+				<li>
+					<button id="p1" class="btn btn-light m-1">
+						<i>Como posso redefinir minha senha?</i>
+					</button>
+				</li>
+				<li>
+					<button id="p2" class="btn btn-light m-1">
+						<i>Como posso anexar arquivos aos chamados?</i>
+					</button>
+				</li>
+				<li>
+					<button id="p3" class="btn btn-light m-1">
+						<i>Como posso classificar a prioridade de um chamado</i>
+					</button>
+				</li>
+				<li>
+					<button id="p4" class="btn btn-light m-1">
+						<i>Como posso exportar relatórios do sistema?</i>
+					</button>
+				</li>
+				<li>
+					<button id="p5" class="btn btn-light m-1">
+						<i>Como funciona o sistema de notificações?</i>
+					</button>
+				</li>
+			</menu>
+		</div>
+
+		<div class=" card shadow-sm border-dark m-3 p-3" style="width:45%; min-height:40vh">
+			<p id="mesagem">Resposta: </p>
+		</div>
+	</div>
+</div>
+<script>
+	const p1 = document.getElementById('p1')
+	const res = document.getElementById('mesagem')
+
+	p1.addEventListener('mouseenter', () => {
+		document.getElementById('mesagem').innerHTML = 'p1'
+	})
+	p2.addEventListener('mouseenter', () => {
+		document.getElementById('mesagem').innerHTML = 'p2'
+	})
+	p3.addEventListener('mouseenter', () => {
+		document.getElementById('mesagem').innerHTML = 'p3'
+	})
+	p4.addEventListener('mouseenter', () => {
+		document.getElementById('mesagem').innerHTML = 'p4'
+	})
+	p5.addEventListener('mouseenter', () => {
+		document.getElementById('mesagem').innerHTML = 'p5'
+	})
+
+	p1.addEventListener('mouseleave', () =>{
+		document.getElementById('mesagem').innerHTML = 'Resposta:'
+	})
+	p2.addEventListener('mouseleave', () =>{
+		document.getElementById('mesagem').innerHTML = 'Resposta:'
+	})
+	p3.addEventListener('mouseleave', () =>{
+		document.getElementById('mesagem').innerHTML = 'Resposta:'
+	})
+	p4.addEventListener('mouseleave', () =>{
+		document.getElementById('mesagem').innerHTML = 'Resposta:'
+	})
+	p5.addEventListener('mouseleave', () =>{
+		document.getElementById('mesagem').innerHTML = 'Resposta:'
+	})
+
+</script>
