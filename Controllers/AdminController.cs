@@ -288,6 +288,31 @@ namespace AdProHelpDesk.Controllers
         {
             return View();
         }
+
+        public async Task<IActionResult> Analise()
+        {
+            //Dashboard de chamados
+            //Por categoria
+            var chamadosPorCategoria = await _context.Chamados
+               .GroupBy(c => c.Categoria.Nome)
+               .Select(g => new { Categoria = g.Key, Quantidade = g.Count() })
+               .ToListAsync();
+
+            //Por status
+            var chamadosPorStatus = await _context.Chamados
+                .GroupBy(c => c.Status.Descricao)
+                .Select(g => new { Status = g.Key, Quantidade = g.Count() })
+                .ToListAsync();
+
+
+            // ViewBags
+            ViewBag.Categorias = chamadosPorCategoria.Select(x => x.Categoria).ToArray();
+            ViewBag.CategoriasQuantidade = chamadosPorCategoria.Select(x => x.Quantidade).ToArray();
+
+            ViewBag.Status = chamadosPorStatus.Select(x => x.Status).ToArray();
+            ViewBag.StatusQuantidade = chamadosPorStatus.Select(x => x.Quantidade).ToArray();
+            return View();
+        }
     }
 
 }
