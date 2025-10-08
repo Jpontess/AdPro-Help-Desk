@@ -1,0 +1,47 @@
+﻿            <!-- Categorias de problemas -->
+<div class="card shadow border-white p-3 mt-3">
+    <h3 class="text-primary me-3">Análises</h3>
+    <div class="container mt-4">
+
+        <div class="d-flex">
+            <!-- Gráfico de Categorias -->
+            <div class="col-md-6 col-lg-4 me-5">
+                <div class="card shadow-sm p-3">
+                    <h6 class="card-title text-center">Chamados por Categoria</h6>
+                    <canvas id="chartCategorias"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico de Status -->
+            <div class="col-md-6 col-lg-4 ">
+                <div class="card shadow-sm p-3">
+                    <h6 class="card-title text-center">Chamados por Status</h6>
+                    <canvas id="chartStatus" height="335"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // C# -> JS com System.Text.Json
+    const categorias = @Html.Raw(System.Text.Json.JsonSerializer.Serialize<string[]>((string[])ViewBag.Categorias));
+    const qtdCategorias = @Html.Raw(System.Text.Json.JsonSerializer.Serialize<int[]>((int[])ViewBag.CategoriasQuantidade));
+
+    const status = @Html.Raw(System.Text.Json.JsonSerializer.Serialize<string[]>((string[])ViewBag.Status));
+    const qtdStatus = @Html.Raw(System.Text.Json.JsonSerializer.Serialize<int[]>((int[])ViewBag.StatusQuantidade));
+
+    // Exemplo Chart.js
+    new Chart(document.getElementById('chartCategorias'), {
+        type: 'pie',
+        data: { labels: categorias, datasets: [{ data: qtdCategorias }] }
+    });
+
+    new Chart(document.getElementById('chartStatus'), {
+        type: 'bar',
+        data: { labels: status, datasets: [{ label: 'Chamados', data: qtdStatus }] },
+        options: { plugins: { legend: { display: false } } }
+    });
+</script> 
