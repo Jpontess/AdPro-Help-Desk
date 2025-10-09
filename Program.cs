@@ -13,6 +13,8 @@ namespace AdProHelpDesk
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            //Builder HttpClient
+            builder.Services.AddHttpClient();
 
             //Banco de dados 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>

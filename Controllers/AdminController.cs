@@ -4,20 +4,26 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
+using Microsoft.Identity.Client;
 using System.Security.Claims;
+using System.Text.Json;
 using System.Threading.Tasks;
+using System.Net.Http;
+using System.Text;
 
 namespace AdProHelpDesk.Controllers
 {
     public class AdminController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly HttpClient _httpClient;
 
-        public AdminController(ApplicationDbContext context)
+        public AdminController(ApplicationDbContext context, IHttpClientFactory httpClientFactory)
         {
             _context = context;
+            _httpClient = httpClientFactory.CreateClient();
         }
-
+      
         [Authorize(Roles ="Admin")]
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -313,6 +319,62 @@ namespace AdProHelpDesk.Controllers
             ViewBag.StatusQuantidade = chamadosPorStatus.Select(x => x.Quantidade).ToArray();
             return View();
         }
-    }
+
+        public IActionResult ChatComIa()
+        {
+            var usuario = User.FindFirstValue(ClaimTypes.Name);
+            ViewBag.Usuario = usuario;
+            return View();
+        }
+
+        public async Task<IActionResult> EnviarMensagem([FromBody] ChatRequest chatResquest)
+        {
+            try
+            {
+                var requestBody = new
+                {
+                    model = "gemma:2b",
+                    prompt = chatResquest.Mensagem,
+                    max_tokens = 200,
+                    stream = false
+                };
+
+                var json = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/Json");
+
+                var response = await _httpClient.PostAsync("http://localhost:11434/api/generate", json);
+                response.EnsureSuccessStatusCode();
+
+                var body = await response.Content.ReadAsStringAsync();
+                var resposta = ExtrairRespostaFinal(body);
+
+                return Json(new { resposta });
+            }
+            catch(Exception ex)
+            {
+                return Json(new { resposta = $"Erro : {ex.Message}"});
+            }
+        }
+        private string ExtrairRespostaFinal(string body)
+        {
+            try
+            {
+                var linhas = body.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                var ultima = linhas.LastOrDefault();
+
+                if(ultima != null)
+                {
+                    var json = JsonSerializer.Deserialize<JsonElement>(ultima);
+                    if (json.TryGetProperty("response", out var resp))
+                        return resp.GetString() ?? "Sem Resposta";
+                }
+                return "Não consegui processar a resposta";
+            }
+            catch(Exception ex)
+            {
+                return "Erro ao ler resposta da Ia." + ex.Message;
+            }
+                
+        }
+    }    
 
 }

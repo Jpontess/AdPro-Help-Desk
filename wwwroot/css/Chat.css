@@ -1,0 +1,111 @@
+﻿/* Container principal do chat */
+.chat-container {
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Área de mensagens */
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 10px;
+    overflow-y: auto;
+    background: #f0f2f5;
+    scroll-behavior: smooth;
+}
+
+/* Estilo base para todas as mensagens */
+.message {
+    max-width: 75%;
+    padding: 12px 18px;
+    border-radius: 25px;
+    word-wrap: break-word;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    transition: transform 0.1s ease-in-out;
+}
+
+    /* Efeito hover nas mensagens */
+    .message:hover {
+        transform: scale(1.02);
+    }
+
+    /* Mensagem do usuário */
+    .message.user {
+        align-self: flex-end;
+        background: linear-gradient(135deg, #4e9af1, #0d6efd);
+        color: white;
+        border-bottom-right-radius: 5px;
+    }
+
+    /* Mensagem da IA */
+    .message.bot {
+        align-self: flex-start;
+        background: linear-gradient(135deg, #ffffff, #e9ecef);
+        color: #212529;
+        border-bottom-left-radius: 5px;
+    }
+
+    /* Loader animado da IA */
+    .message.typing::after {
+        content: '';
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-left: 6px;
+        margin-right: 2px;
+        background-color: #495057;
+        border-radius: 50%;
+        animation: blink 1s infinite alternate;
+    }
+
+@keyframes blink {
+    0% {
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+/* Área de input */
+.chat-input {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    background: #ffffff;
+    border-top: 1px solid #ddd;
+}
+
+    .chat-input input {
+        flex: 1;
+        border-radius: 25px;
+        border: 1px solid #ccc;
+        padding: 10px 15px;
+        outline: none;
+        transition: all 0.2s;
+    }
+
+        .chat-input input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 5px rgba(13,110,253,0.3);
+        }
+
+    .chat-input button {
+        border-radius: 25px;
+        padding: 0 20px;
+        font-weight: bold;
+        transition: all 0.2s;
+    }
+
+        .chat-input button:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+        }
