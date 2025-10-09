@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Net.Http;
 using System.Text;
+using AdProHelpDesk.Helpers;
 
 namespace AdProHelpDesk.Controllers
 {
@@ -334,7 +335,7 @@ namespace AdProHelpDesk.Controllers
                 var requestBody = new
                 {
                     model = "gemma:2b",
-                    prompt = chatResquest.Mensagem,
+                    prompt = $"{PromptHelper.ChatPrompt} {chatResquest.Mensagem}",
                     max_tokens = 200,
                     stream = false
                 };

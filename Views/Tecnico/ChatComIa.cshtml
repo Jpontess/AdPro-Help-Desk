@@ -1,0 +1,27 @@
+﻿@{
+    ViewData["Titulo"] = "Chat com IA";
+}
+
+<div class="card shadow-none" style="background-color:dodgerblue;">
+    <div class="p-3">
+        <h5 class="text-white">Assistente Virtual IA</h5>
+        <p class="text-success m-1">Online</p>
+    </div>
+</div>
+
+<div class="chat-container  rounded-3 d-flex flex-column">
+    <!-- Área das mensagens -->
+    <div id="mensagens" class="chat-messages flex-grow-1 overflow-auto p-3 bg-light">
+        <div class="message bot">Olá, @ViewBag.Usuario 👋</div>
+    </div>
+
+    <!-- Área de input -->
+    <div class="chat-input border-top p-2 bg-white d-flex">
+        <input type="text" id="mensagemInput" class="form-control me-2" placeholder="Digite sua mensagem..." />
+        <button id="enviarBtn" class="btn btn-primary">Enviar</button>
+    </div>
+</div>
+
+<!-- Referência aos arquivos externos -->
+<link rel="stylesheet" href="~/css/chat.css" />
+<script src="~/js/chat.js"></script>
