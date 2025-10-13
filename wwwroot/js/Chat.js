@@ -3,7 +3,7 @@ const btn = document.querySelector("#enviarBtn");
 const mensagensDiv = document.querySelector("#mensagens");
 
 async function enviarMensagem() {
-    const texto = input.value.trim();
+    const texto = input.value.trim()
     if (!texto) return;
 
     // Mensagem do usuário
@@ -29,10 +29,16 @@ async function enviarMensagem() {
         const res = await fetch("/Admin/EnviarMensagem", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ mensagem: texto })
+            body: JSON.stringify(
+                {
+                    Titulo: texto.substring(0,20),
+                    Descricao : texto
+                }
+            )
         });
 
         const data = await res.json();
+
 
         // Remove loader
         loader.remove();

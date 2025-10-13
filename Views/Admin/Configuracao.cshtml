@@ -1,0 +1,71 @@
+﻿
+@model List<AdProHelpDesk.Models.Usuario>
+@{
+	ViewData["Titulo"] = "Configuração";
+}
+
+<div class="card shadow-lg border p-3 m-3">
+	
+    <h3 class="text-primary">Usuários</h3>
+    <div class="text-end">
+        <button class="btn btn-success">
+            Cadastrar Usuário
+        </button>
+    </div>
+    <table class="table table-bordered mt-2">
+        <thead>
+            <tr class="text-center">
+                <th>Nome</th>
+                <th>Empresa</th>
+                <th>Função</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var dados in ViewBag.Usuarios)
+            {
+                <tr class="text-center">
+                    <td>@dados.Nome</td>
+                    <td>@dados.Empresa.Nome</td>
+                    <td>@dados.FuncaoUsuario.Nome</td>
+                    <td>
+                        
+                        <a class="btn btn-info" href="DetalhesConfig">Descrição</a>
+                        <a class="btn btn-primary" href="Editar">Editar</a>
+                        <a class="btn btn-danger" href="Remover">Remover</a>
+                     
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="card shadow-lg  p-3 m-3">
+
+    <h3 class="text-primary">Empresas</h3>
+    <div class="text-end">
+        <button class="btn btn-success">
+            Cadastrar Empresa
+        </button>
+    </div>
+    <table class="table table-bordered mt-2">
+        <thead>
+            <tr class="text-center">
+                <th>Nome</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var dados in ViewBag.Empresas)
+            {
+                <tr class="text-center">
+                    <td>@dados.Nome</td>
+                    <td>
+                        <a class="btn btn-primary" href="EditarEmpresa">Editar</a>
+                        <a class="btn btn-danger" href="RemoverEmpresa">Remover</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

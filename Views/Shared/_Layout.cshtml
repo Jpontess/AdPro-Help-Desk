@@ -61,13 +61,18 @@
                             <i class="bi bi-question-circle me-2"></i> Ajuda
                         </a>
                         </li>
-                        <li class="nav-item">
-                            <a href="Configuracao" class="nav-link">
-                                <i class="bi-gear me-2"></i> Configurações
-                            </a>
-                        </li>
+                        @if (User.Identity!.IsAuthenticated && User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a href="Configuracao" class="nav-link">
+                                    <i class="bi-gear me-2"></i> Configurações
+                                </a>
+                            </li>
 
+                        }
+                        
                         @if(User.Identity!.IsAuthenticated && User.IsInRole("Admin"))
+                        
                         {
                             <li class="nav-item">
                                     <a href="Analise" class="nav-link">

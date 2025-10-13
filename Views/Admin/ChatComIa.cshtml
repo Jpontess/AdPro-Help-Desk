@@ -2,6 +2,8 @@
     ViewData["Titulo"] = "Chat com IA";
 }
 
+
+
 <div class="card shadow-none" style="background-color:dodgerblue;">
     <div class="p-3">
         <h5 class="text-white">Assistente Virtual IA</h5>
@@ -12,7 +14,9 @@
 <div class="chat-container  rounded-3 d-flex flex-column">
     <!-- Área das mensagens -->
     <div id="mensagens" class="chat-messages flex-grow-1 overflow-auto p-3 bg-light">
-        <div class="message bot">Olá, @ViewBag.Usuario 👋</div>
+        <div class="message bot">Olá, @ViewBag.Usuario 👋
+            Informe o Titulo e Detalhes do seu problema para abertura de chamado.
+        </div>
     </div>
 
     <!-- Área de input -->
