@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace AdProHelpDesk.Models;
 
@@ -7,11 +8,16 @@ public partial class Usuario
 {
     public int Id { get; set; }
 
-    public string Nome { get; set; } = null!;
+    [Required(ErrorMessage = "Por favor informe um nome para o usuário")]
+    public string? Nome { get; set; }
 
-    public string Email { get; set; } = null!;
 
-    public string SenhaHash { get; set; } = null!;
+    [Required(ErrorMessage = "Por favor informe um E-mail para o usuário")]
+    public string? Email { get; set; }
+
+
+    [Required(ErrorMessage = "Por favor informe uma senha para o usuário")]
+    public string? SenhaHash { get; set; } 
 
     public string? Telefone { get; set; }
 
@@ -19,6 +25,8 @@ public partial class Usuario
 
     public int DepartamentoId { get; set; }
 
+
+    [Required(ErrorMessage = "Por favor informe a qual empresa o usuário pertence")]
     public int EmpresaId { get; set; }
 
     public string? CodigoRecuperacao { get; set; }

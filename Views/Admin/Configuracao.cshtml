@@ -1,71 +1,230 @@
-﻿
-@model List<AdProHelpDesk.Models.Usuario>
+﻿@model List<AdProHelpDesk.Models.Usuario>
 @{
-	ViewData["Titulo"] = "Configuração";
+    ViewData["Titulo"] = "Configuração";
 }
 
-<div class="card shadow-lg border p-3 m-3">
-	
-    <h3 class="text-primary">Usuários</h3>
-    <div class="text-end">
-        <button class="btn btn-success">
-            Cadastrar Usuário
-        </button>
-    </div>
-    <table class="table table-bordered mt-2">
-        <thead>
-            <tr class="text-center">
-                <th>Nome</th>
-                <th>Empresa</th>
-                <th>Função</th>
-                <th>Ação</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach(var dados in ViewBag.Usuarios)
-            {
-                <tr class="text-center">
-                    <td>@dados.Nome</td>
-                    <td>@dados.Empresa.Nome</td>
-                    <td>@dados.FuncaoUsuario.Nome</td>
-                    <td>
-                        
-                        <a class="btn btn-info" href="DetalhesConfig">Descrição</a>
-                        <a class="btn btn-primary" href="Editar">Editar</a>
-                        <a class="btn btn-danger" href="Remover">Remover</a>
-                     
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
-<div class="card shadow-lg  p-3 m-3">
+@if (TempData["Mensagem"] != null)
+{
+    <div class="alert alert-success">@TempData["Mensagem"]</div>
+}
+@if (TempData["Erro"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erro"]</div>
+}
 
-    <h3 class="text-primary">Empresas</h3>
-    <div class="text-end">
-        <button class="btn btn-success">
-            Cadastrar Empresa
-        </button>
-    </div>
-    <table class="table table-bordered mt-2">
-        <thead>
-            <tr class="text-center">
-                <th>Nome</th>
-                <th>Ação</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var dados in ViewBag.Empresas)
-            {
+<div class="container-fluid">
+    <div class="card shadow-lg border p-3 m-3">
+        <h3 class="text-primary">Usuários</h3>
+        <div class="text-end">
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalUsuario">
+                Cadastrar Usuário
+            </button>
+        </div>
+        <table class="table table-bordered table-striped mt-2">
+            <thead>
                 <tr class="text-center">
-                    <td>@dados.Nome</td>
-                    <td>
-                        <a class="btn btn-primary" href="EditarEmpresa">Editar</a>
-                        <a class="btn btn-danger" href="RemoverEmpresa">Remover</a>
-                    </td>
+                    <th>Nome</th>
+                    <th>Empresa</th>
+                    <th>Função</th>
+                    <th>Ação</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var dados in ViewBag.Usuarios)
+                {
+                    <tr class="text-center">
+                        <td>@dados.Nome</td>
+                        <td>@dados.Empresa.Nome</td>
+                        <td>@dados.FuncaoUsuario.Nome</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalRemover"
+                                    data-item-id="@dados.Id"
+                                    data-item-nome="@dados.Nome"
+                                    data-item-tipo="Usuário"
+                                    data-url-remover="@Url.Action("RemoverUsuario", "Admin")">
+                                Remover
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card shadow-lg p-3 m-3">
+        <h3 class="text-primary">Empresas</h3>
+        <div class="text-end">
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalEmpresa">
+                Cadastrar Empresa
+            </button>
+        </div>
+        <table class="table table-bordered table-striped mt-2">
+            <thead>
+                <tr class="text-center">
+                    <th>Nome</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var dados in ViewBag.Empresas)
+                {
+                    <tr class="text-center">
+                        <td>@dados.Nome</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalRemover"
+                                    data-item-id="@dados.Id"
+                                    data-item-nome="@dados.Nome"
+                                    data-item-tipo="Empresa"
+                                    data-url-remover="@Url.Action("RemoverEmpresa", "Admin")">
+                                Remover
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
+
+<div class="modal fade" id="modalUsuario" tabindex="-1" aria-labelledby="modalUsuarioLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-controller="Admin" asp-action="CriarUsuario" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalUsuarioLabel">Cadastrar Novo Usuário</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome Completo</label>
+                        <input type="text" class="form-control" id="nome" name="nome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="senha" class="form-label">Senha</label>
+                        <input type="password" class="form-control" id="senha" name="senha" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="telefone" class="form-label">Telefone</label>
+                        <input type="tel" class="form-control" id="telefone" name="telefone">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="empId" class="form-label">Empresa</label>
+                        <select class="form-select" id="empId" name="empId" required>
+                            <option value="" selected disabled>Selecione uma empresa...</option>
+                            @foreach (var empresa in ViewBag.Empresas)
+                            {
+                                <option value="@empresa.Id">@empresa.Nome</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="depId" class="form-label">Departamento</label>
+                        <select class="form-select" id="depId" name="depId" required>
+                            <option value="" selected disabled>Selecione um departamento...</option>
+                            @foreach (var depto in ViewBag.Departamentos)
+                            {
+                                <option value="@depto.Id">@depto.Nome</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="funcaoUsuarioId" class="form-label">Função</label>
+                        <select class="form-select" id="funcaoUsuarioId" name="funcaoUsuarioId" required>
+                            <option value="" selected disabled>Selecione uma função...</option>
+                            @foreach (var funcao in ViewBag.Funcoes)
+                            {
+                                <option value="@funcao.Id">@funcao.Nome</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Usuário</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="modalEmpresa" tabindex="-1" aria-labelledby="modalEmpresaLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-controller="Admin" asp-action="CriarEmpresa" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalEmpresaLabel">Cadastrar Empresa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nomeEmpresa" class="form-label">Nome da Empresa</label>
+                        <input type="text" class="form-control" id="nomeEmpresa" name="nome" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalRemover" tabindex="-1" aria-labelledby="modalRemoverLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="formRemover" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalRemoverLabel">Confirmar Remoção</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="corpoModalRemover">Você tem certeza?</p>
+                    <input type="hidden" id="idParaRemover" name="id" value="" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Confirmar Remoção</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // GERENCIAMENTO DO MODAL DE REMOÇÃO (ATUALIZADO)
+            const modalRemover = document.getElementById('modalRemover');
+            if (modalRemover) {
+                modalRemover.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+
+                    // Pega os dados do botão que foi clicado
+                    const itemId = button.getAttribute('data-item-id');
+                    const itemNome = button.getAttribute('data-item-nome');
+                    const itemTipo = button.getAttribute('data-item-tipo');
+                    const urlRemover = button.getAttribute('data-url-remover'); // URL para a action correta
+
+                    // Atualiza o texto de confirmação
+                    const modalBody = modalRemover.querySelector('#corpoModalRemover');
+                    modalBody.textContent = `Você tem certeza que deseja remover o ${itemTipo.toLowerCase()} "${itemNome}"?`;
+
+                    // Configura o formulário do modal
+                    const formRemover = modalRemover.querySelector('#formRemover');
+                    const inputId = modalRemover.querySelector('#idParaRemover');
+
+                    formRemover.action = urlRemover; // Define a action do formulário (Ex: /Admin/RemoverUsuario)
+                    inputId.value = itemId; // Define o valor do ID a ser enviado
+                });
+            }
+        });
+    </script>
+}

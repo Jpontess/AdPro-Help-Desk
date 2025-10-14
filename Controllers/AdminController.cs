@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using System.Net.Http;
 using System.Text;
 using AdProHelpDesk.Helpers;
+using System.Security.Cryptography;
 
 namespace AdProHelpDesk.Controllers;
 
@@ -401,6 +402,7 @@ public class AdminController : Controller
             
     }
 
+    [HttpGet]
     public async Task<IActionResult> Configuracao()
     {
         try
@@ -415,6 +417,9 @@ public class AdminController : Controller
             ViewBag.Usuarios = buscarUsu;
             ViewBag.Empresas = buscarEmp;
 
+            ViewBag.Departamentos = _context.Departamentos.ToList();
+            ViewBag.Funcoes = _context.FuncaoUsuarios.ToList();
+
             return View();
         }
         catch (Exception ex)
@@ -423,5 +428,128 @@ public class AdminController : Controller
             return View();
         }
     }
-   
+
+    [HttpPost]
+    public async Task<IActionResult> CriarUsuario(string nome, string email, string senha, string telefone, int funcaoUsuarioId, int depId, int empId)
+    {
+        try
+        {
+            var NovoUsuario = new Usuario
+            {
+                Nome = nome,
+                Email = email,
+                SenhaHash = GerarHashSha256(senha),
+                Telefone = telefone,
+                FuncaoUsuarioId = funcaoUsuarioId,
+                DepartamentoId = depId,
+                EmpresaId = empId,
+                CodigoRecuperacao = null,
+                DataExpiracaoCodigo = null
+            };
+
+            _context.Usuarios.Add(NovoUsuario);
+            await _context.SaveChangesAsync();
+
+            TempData["Mensagem"] = $"Usuário: {NovoUsuario.Nome} foi cadastrado com sucesso";
+            return RedirectToAction("Configuracao");
+        }
+        catch(Exception ex)
+        {
+            TempData["Erro"] = "Erro: " + ex.Message;
+            return RedirectToAction("Configuracao");
+        }
+    }
+
+    public string GerarHashSha256(string dados)
+    {
+        // Cria uma instância do algoritmo SHA256
+        using (SHA256 sha256Hash = SHA256.Create())
+        {
+            // Computa o hash - o resultado é um array de bytes
+            byte[] bytes = sha256Hash.ComputeHash(Encoding.UTF8.GetBytes(dados));
+
+            // Converte o array de bytes para uma string hexadecimal
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                builder.Append(bytes[i].ToString("x2"));
+            }
+            return builder.ToString();
+        }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RemoverUsuario(int id)
+    {
+        var procurarId = await _context.Usuarios.FindAsync(id);
+
+        if(procurarId == null)
+        {
+            TempData["Erro"] = "Usuário não existe";
+        }
+
+        try
+        {
+            _context.Usuarios.Remove(procurarId!);
+            await _context.SaveChangesAsync();
+            TempData["Mensagem"] = $"Usuário: {procurarId!.Nome} foi removido com sucesso";
+
+            return RedirectToAction("Configuracao");
+        }
+        catch(Exception ex)
+        {
+            TempData["Erro"] = "Erro: " + ex.Message;
+            return RedirectToAction("Configuracao");
+        }
+    }
+
+    public async Task<IActionResult> CriarEmpresa(string nome)
+    {
+        var NovaEmpresa = new Empresa
+        {
+            Nome = nome
+        };
+
+        try
+        {
+            _context.Empresas.Add(NovaEmpresa);
+            await _context.SaveChangesAsync();
+
+            TempData["Mensagem"] = $"A nova empresa {NovaEmpresa.Nome} foi cadastrada com sucesso";
+            return RedirectToAction("Configuracao");
+        }
+        catch(Exception ex)
+        {
+            TempData["Erro"] = $"Erro: {ex.Message}";
+            return RedirectToAction("Configuracao");
+        }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RemoverEmpresa(int id)
+    {
+        var procurarId = await _context.Empresas.FindAsync(id);
+        if(procurarId == null)
+        {
+            TempData["Erro"] = "Essa empresa não existe";
+        }
+        try
+        {
+            _context.Empresas.Remove(procurarId!);
+            await _context.SaveChangesAsync();
+
+            TempData["Mensagem"] = $"A empresa {procurarId!.Nome} foi deletada com sucesso!";
+
+            return RedirectToAction("Configuracao");
+            
+        }
+        catch(Exception ex)
+        {
+            TempData["Erro"] = "Erro:" + ex.Message;
+            return RedirectToAction("Configuracao");
+        }
+
+    }
 }    
+
+
